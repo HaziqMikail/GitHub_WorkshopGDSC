@@ -241,6 +241,25 @@ Fast-forward (no commit created; -m option ignored)
 
 Git simply moves the `main` pointer forward to `newfeature_2`'s commit instead of creating a separate merge commit (so any `-m` flag is ignored).
 
+### Squash merging (`git merge --squash`)
+
+```bash
+git checkout main
+git merge --squash newfeature_3   # stages all changes from newfeature_3 without committing
+git commit -m "squash merge"      # creates one clean commit on main
+```
+
+- `Squash commit -- not updating HEAD` means Git staged the branch's changes on `main`, but waited for you to run `git commit`.
+- Useful when a feature branch has messy/multiple commits and you want a single commit on `main`.
+
+### Merge conflicts
+
+When two branches edit the same lines in the same file, Git pauses the merge and adds conflict markers (`<<<<<<<`, `=======`, `>>>>>>>`) to the file:
+
+1. Open the conflicted file and choose which version to keep (current, incoming, or both), removing the marker lines.
+2. Stage the resolved file: `git add <file>`
+3. Complete the merge: `git commit -m "..."` (or run `git merge --abort` to cancel).
+
 ### Pushing a feature branch to GitHub
 
 ```bash
@@ -281,6 +300,8 @@ git push origin newfeature_1
 | `git branch <name>` | Create a new branch |
 | `git checkout <name>` | Switch to a branch |
 | `git merge <branch>` | Merge a branch into current branch |
+| `git merge --squash <branch>` | Stage all changes from `<branch>` as a single pending commit |
+| `git merge --abort` | Cancel an in-progress conflicted merge |
 | `git restore [--staged] <file>` | Undo changes |
 | `git remote add origin <url>` | Link to GitHub |
 | `git push -u origin main` | First push, set upstream |
