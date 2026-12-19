@@ -201,17 +201,71 @@ git status               # check if local branch is behind/ahead of origin/main
 
 ---
  
-## 8. Mistakes and warnings I hit
+## 8. Branching, merging, and pushing branches
+
+Branches let you work on features in isolation without affecting `main`.
+
+### Creating and switching branches
+
+```bash
+git branch newfeature_1        # create a new branch from current commit
+git checkout newfeature_1      # switch to it
+git add .
+git commit -m "file1 doc in newfeature_1 branch"
+```
+
+### Viewing branch history (`--graph`)
+
+```bash
+git log --all --graph --oneline --decorate
+```
+
+- `--all` shows commits across all branches, `--graph` draws the branch/merge lines, and `--decorate` shows branch labels (`HEAD -> ...`, `origin/main`).
+- If `git log --all --graph` opens a pager showing `(END)`, press `q` to exit (or pipe with `| cat`).
+
+### Merging a branch into `main`
+
+Switch back to `main`, then merge the feature branch:
+
+```bash
+git checkout main
+git merge newfeature_2
+```
+
+When `main` has not moved ahead since you branched off, Git performs a **fast-forward** merge:
+
+```
+Updating 7425066..2591fc1
+Fast-forward (no commit created; -m option ignored)
+```
+
+Git simply moves the `main` pointer forward to `newfeature_2`'s commit instead of creating a separate merge commit (so any `-m` flag is ignored).
+
+### Pushing a feature branch to GitHub
+
+```bash
+git checkout newfeature_1
+git push origin newfeature_1
+```
+
+- Pushes `newfeature_1` to the remote (`* [new branch] newfeature_1 -> newfeature_1`).
+- GitHub prints a direct URL to open a Pull Request for that branch.
+
+---
+ 
+## 9. Mistakes and warnings I hit
  
 | What happened | Explanation |
 |---|---|
 | `warning: LF will be replaced by CRLF` | Windows line-ending conversion (`core.autocrlf`). Harmless here. |
 | Typed a stray `"` and got a `>` prompt | Bash was waiting for a closing quote. Press `Ctrl+C` to cancel. |
 | `nothing added to commit` | Committed without `git add` first. |
+| `error: pathspec 'master' did not match` / `src refspec master does not match any` | Tried to checkout/push `master`, but this repo's default branch is `main`. |
+| `git log --all --graph` stuck on `(END)` | Output opened in a pager. Press `q` to quit, or use `--oneline --decorate \| cat`. |
  
 ---
  
-## 9. Command quick reference
+## 10. Command quick reference
  
 | Command | Purpose |
 |---|---|
@@ -223,10 +277,15 @@ git status               # check if local branch is behind/ahead of origin/main
 | `git commit -m "msg"` | Save a snapshot |
 | `git diff` / `git diff --staged` | View changes |
 | `git log --oneline` | Compact history |
+| `git log --all --graph --oneline --decorate` | Visual branch history |
+| `git branch <name>` | Create a new branch |
+| `git checkout <name>` | Switch to a branch |
+| `git merge <branch>` | Merge a branch into current branch |
 | `git restore [--staged] <file>` | Undo changes |
 | `git remote add origin <url>` | Link to GitHub |
 | `git push -u origin main` | First push, set upstream |
 | `git push` | Later pushes |
+| `git push origin <branch>` | Push a specific branch to GitHub |
 | `git fetch` | Download remote updates without merging |
 | `git pull` | Fetch and merge remote updates |
  
