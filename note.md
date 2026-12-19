@@ -1,0 +1,223 @@
+# Git & GitHub Workshop Notes (GDSC)
+ 
+Notes from the hands-on session, written up from my terminal history (Git Bash on Windows).
+ 
+---
+ 
+## 1. One-time setup
+ 
+Tell Git who you are and set the default branch name. These are global, so you only do them once per machine.
+ 
+```bash
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+ 
+# Check everything was saved (and which file it came from)
+git config --global --list --show-origin
+```
+ 
+Settings are stored in `~/.gitconfig`.
+ 
+---
+ 
+## 2. Cloning an existing repo
+ 
+```bash
+git clone https://github.com/azhar-jalil/study-planner.git student-copy
+cd student-copy
+```
+ 
+- `git clone <url> <folder>` downloads the full repo and its history into a new folder.
+- The last argument (`student-copy`) is just the folder name.
+ 
+Inspecting history:
+ 
+```bash
+git log -2           # last 2 commits (full detail)
+git log --oneline    # compact: short hash + message
+```
+ 
+Reading the output:
+ 
+```
+bb52c60 (HEAD -> main, origin/main, origin/HEAD) Add done command to mark tasks as finished
+```
+ 
+| Label | Meaning |
+|---|---|
+| `HEAD -> main` | The commit I'm currently on, on branch `main` |
+| `origin/main` | Where `main` is on the remote (GitHub) |
+| `bb52c60` | Short commit hash |
+ 
+---
+ 
+## 3. Creating a new repo from scratch
+ 
+```bash
+mkdir demo
+cd demo
+git init          # creates the hidden .git folder
+ls -a             # shows .git/
+git status        # "No commits yet"
+```
+ 
+---
+ 
+## 4. The basic workflow: edit, stage, commit
+ 
+Git has three areas:
+ 
+```
+Working directory  --git add-->  Staging area  --git commit-->  Repository
+```
+ 
+### First commit
+ 
+```bash
+echo "# Demo Project" > README.md   # > creates/overwrites the file
+git status                          # README.md is "untracked"
+git add .                           # stage everything
+git commit -m "Add README"
+```
+ 
+### Second commit (modify a tracked file)
+ 
+```bash
+echo "A practice repo for the workshop." >> README.md   # >> appends
+git status        # "modified", not staged
+git diff          # shows unstaged changes
+git add .
+git diff          # now empty, since the changes are staged
+git diff --staged # shows what will go into the next commit
+git commit -m "Describe Project"
+git log --oneline
+```
+ 
+### `git diff` cheat sheet
+ 
+| Command | Compares |
+|---|---|
+| `git diff` | Working directory vs staging area (unstaged changes) |
+| `git diff --staged` | Staging area vs last commit (what you're about to commit) |
+ 
+---
+ 
+## 5. `.gitignore`
+ 
+For files that should never be tracked (logs, secrets, build output).
+ 
+```bash
+echo "temporary note and important data" > debug.log
+git status                 # debug.log shows as untracked
+ 
+echo "*.log" > .gitignore  # ignore every .log file
+git status                 # debug.log is gone from the list, .gitignore appears
+```
+ 
+Gotcha: creating `.gitignore` does not commit it. It is itself a new untracked file.
+ 
+My first attempt:
+ 
+```bash
+git commit -m "Ignore log files"
+# "nothing added to commit but untracked files present"
+```
+ 
+I forgot to stage it. The fix:
+ 
+```bash
+git add .
+git commit -m "Ignore log files"
+```
+ 
+Note: `.gitignore` only affects untracked files. If a file was already committed, ignoring it later does nothing.
+ 
+---
+ 
+## 6. Undoing changes
+ 
+### Unstage a file (keep the edit)
+ 
+```bash
+git add README.md
+git status                       # "Changes to be committed"
+git restore --staged README.md   # back to "Changes not staged"
+```
+ 
+### Discard changes in the working directory (destructive)
+ 
+```bash
+git restore README.md
+cat README.md                    # the extra "aaaa..." line is gone
+```
+ 
+> Warning: `git restore <file>` throws away uncommitted edits permanently. There is no undo.
+ 
+| Goal | Command |
+|---|---|
+| Unstage, keep my edits | `git restore --staged <file>` |
+| Discard my edits | `git restore <file>` |
+ 
+---
+ 
+## 7. Connecting to GitHub and pushing
+ 
+1. Create an empty repo on GitHub first (here: `GitHub_WorkshopGDSC`).
+2. Link it locally:
+ 
+```bash
+git remote add origin https://github.com/HaziqMikail/GitHub_WorkshopGDSC.git
+git remote -v            # verify fetch/push URLs
+git branch -M main       # rename current branch to main (safe if already main)
+git push -u origin main  # first push
+```
+ 
+- `origin` is the conventional name for the main remote.
+- `-u` sets the upstream, so later you can just type `git push` or `git pull`.
+ 
+### Later pushes
+ 
+```bash
+echo "Extra line here" >> README.md
+git add .
+git commit -m "add line"
+git push                 # no extra arguments needed thanks to -u
+```
+ 
+Output shows `0236707..89a065a  main -> main`, meaning the remote moved from the old commit to the new one.
+ 
+---
+ 
+## 8. Mistakes and warnings I hit
+ 
+| What happened | Explanation |
+|---|---|
+| `warning: LF will be replaced by CRLF` | Windows line-ending conversion (`core.autocrlf`). Harmless here. |
+| Typed a stray `"` and got a `>` prompt | Bash was waiting for a closing quote. Press `Ctrl+C` to cancel. |
+| `nothing added to commit` | Committed without `git add` first. |
+ 
+---
+ 
+## 9. Command quick reference
+ 
+| Command | Purpose |
+|---|---|
+| `git config --global ...` | Set user/name/defaults |
+| `git clone <url>` | Copy a remote repo locally |
+| `git init` | Start a new repo |
+| `git status` | See what's changed/staged |
+| `git add <file>` / `git add .` | Stage changes |
+| `git commit -m "msg"` | Save a snapshot |
+| `git diff` / `git diff --staged` | View changes |
+| `git log --oneline` | Compact history |
+| `git restore [--staged] <file>` | Undo changes |
+| `git remote add origin <url>` | Link to GitHub |
+| `git push -u origin main` | First push, set upstream |
+| `git push` | Later pushes |
+ 
+## Typical loop
+ 
+```
+edit files -> git status -> git add . -> git commit -m "..." -> git push
+```
