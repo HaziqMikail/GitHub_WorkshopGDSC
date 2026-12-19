@@ -186,7 +186,19 @@ git push                 # no extra arguments needed thanks to -u
 ```
  
 Output shows `0236707..89a065a  main -> main`, meaning the remote moved from the old commit to the new one.
- 
+
+### Checking for remote updates (`git fetch`)
+
+```bash
+git fetch                # download remote changes without modifying local files
+git status               # check if local branch is behind/ahead of origin/main
+```
+
+- When `origin/main` has new commits, `git status` reports:
+  `Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.`
+- `git fetch` only updates your view of `origin/main`; it does not merge into your local `main` yet (use `git pull` to fetch and merge/fast-forward).
+- `git log --oneline` shows your local commits (e.g., `0c1d786 (HEAD -> main) docs: add note`).
+
 ---
  
 ## 8. Mistakes and warnings I hit
@@ -215,6 +227,8 @@ Output shows `0236707..89a065a  main -> main`, meaning the remote moved from the
 | `git remote add origin <url>` | Link to GitHub |
 | `git push -u origin main` | First push, set upstream |
 | `git push` | Later pushes |
+| `git fetch` | Download remote updates without merging |
+| `git pull` | Fetch and merge remote updates |
  
 ## Typical loop
  
